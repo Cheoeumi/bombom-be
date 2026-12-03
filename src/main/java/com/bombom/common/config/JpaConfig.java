@@ -1,4 +1,4 @@
-package com.cheoeumi.bombom.global.config;
+package com.bombom.common.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;

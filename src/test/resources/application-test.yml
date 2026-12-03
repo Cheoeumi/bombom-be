@@ -1,0 +1,12 @@
+# 테스트 프로필 (build.gradle 의 test 태스크에서 활성화). 공통 설정은 main 의 application.yml 을 그대로 쓴다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:bombom;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+bombom:
+  admin:
+    email: admin123@example.com
+    password: "123"

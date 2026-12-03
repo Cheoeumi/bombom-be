@@ -1,16 +1,17 @@
-package com.cheoeumi.bombom.global.health;
+package com.bombom.common;
 
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 배포 헬스 체크용.
+ */
 @RestController
-@RequestMapping("/api")
 public class HealthController {
 
-	@GetMapping("/health")
+	@GetMapping("/api/health")
 	public Map<String, String> health() {
 		return Map.of("status", "UP");
 	}
