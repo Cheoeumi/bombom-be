@@ -7,3 +7,8 @@ spring:
 
   jpa:
     show-sql: false
+
+# Neon: DATABASE_URL(pooled)·DATABASE_URL_UNPOOLED(Flyway)가 있으면 그걸로 접속 (NeonDatabaseEnvironmentPostProcessor)
+bombom:
+  neon:
+    enabled: true

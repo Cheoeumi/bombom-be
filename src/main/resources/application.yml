@@ -22,7 +22,8 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: ${SERVER_PORT:8080}
+  # Render는 PORT 환경 변수로 포트를 알려 준다
+  port: ${PORT:${SERVER_PORT:8080}}
 
 # 관리자 계정 (서버 시작 시 없으면 생성). 값이 비어 있으면 만들지 않는다.
 # 배포(prod)에서는 기본값 없이 환경 변수 ADMIN_EMAIL, ADMIN_PASSWORD로만 받는다.
@@ -51,6 +52,9 @@ logging:
     org.hibernate.SQL: debug
 
 bombom:
+  # Neon: DATABASE_URL(pooled)·DATABASE_URL_UNPOOLED(Flyway)가 있으면 그걸로 접속 (NeonDatabaseEnvironmentPostProcessor)
+  neon:
+    enabled: true
   admin:
     email: ${ADMIN_EMAIL:admin123@example.com}
     password: ${ADMIN_PASSWORD:123}

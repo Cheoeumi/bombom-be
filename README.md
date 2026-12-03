@@ -10,8 +10,10 @@
 
 ## 실행 방법
 
-1. PostgreSQL에 `bombom` 데이터베이스를 생성합니다.
-2. 필요하면 환경변수로 DB 접속 정보를 지정합니다. (`.env.example` 참고, 기본값 `localhost:5432/bombom`, `postgres`/`postgres`)
+### Neon DB 사용 (기본)
+
+1. Neon CLI 설치 후 로그인: `npm i -g neon`, `neon login`
+2. 프로젝트 루트에서 접속 정보 받기: `neon env pull` → `.env.local` (커밋하지 않는 파일)
 3. 실행 (테이블은 Flyway가 `db/migration`의 SQL로 만듭니다)
 
 로컬 설정은 `application.yml`의 `local` 프로필 부분에 있어 별도 파일 없이 실행됩니다. 개인 설정이 더 필요하면 `application-local.yml`(커밋하지 않음)을 만들어 덮어쓰세요.
@@ -19,6 +21,13 @@
 ```bash
 ./gradlew bootRun
 ```
+
+- 앱 쿼리는 pooled `DATABASE_URL`, Flyway 마이그레이션은 direct `DATABASE_URL_UNPOOLED`를 씁니다 (`NeonDatabaseEnvironmentPostProcessor`).
+- 배포(Render)에서는 환경 변수 `DATABASE_URL`, `DATABASE_URL_UNPOOLED`만 넣으면 됩니다.
+
+### 로컬 PostgreSQL 사용
+
+`DATABASE_URL`이 없으면 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`(기본 `localhost:5432/bombom`)로 접속합니다.
 
 기본 프로필은 `local`이며, 배포 시에는 `SPRING_PROFILES_ACTIVE=prod`로 실행합니다.
 
