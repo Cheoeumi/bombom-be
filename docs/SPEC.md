@@ -97,7 +97,11 @@
 
 ### 정해 둘 것
 
-- **캐릭터 설명 (`character_desc`):** 프로필을 저장할 때 서버가 성별·나이로 영어 캐릭터 설명을 한 번 만들어 저장한다 (예: `a 7-year-old Korean boy, short brown hair, yellow t-shirt, navy pants`). 모든 장면 그림 생성에 같은 문장을 넣는다. 프로필의 "그림책에 이렇게 나와요" 미리보기는 성별별로 미리 준비한 캐릭터 이미지를 쓴다
+- **캐릭터 설명 (`character_desc`):** 프로필을 저장할 때 서버가 성별·나이로 영어 캐릭터 설명을 한 번 만들어 저장한다 (예: `a 7-year-old Korean boy, short brown hair, yellow t-shirt, navy pants`). 모든 장면 그림 생성에 같은 문장을 넣는다.
+    - 남자아이(BOY): `a {나이}-year-old Korean boy, short brown hair, yellow t-shirt, navy pants`
+    - 여자아이(GIRL): `a {나이}-year-old Korean girl, shoulder-length brown hair, pink t-shirt, navy pants`
+    - 성별이나 나이를 수정하면 다시 만들어 저장한다
+    - 프로필의 "그림책에 이렇게 나와요" 미리보기는 성별별로 미리 준비한 캐릭터 이미지를 쓴다
 - **동행자 설명:** 서버 상수로 고정한다. 엄마 = `a Korean mother with long brown hair, orange top`, 아빠 = `a Korean father with short black hair, blue shirt`
 - **이야기 제목:** 생성 시 `"{이름}이의 {장소} 가는 날"` 형식으로 서버가 만든다 (예: 서준이의 치과 가는 날). 이름 받침에 따라 '이'를 붙이거나 뺀다
 
@@ -143,6 +147,8 @@
 // 응답 201
 { "id": 1, "name": "서준", "age": 7, "gender": "BOY", "likes": "지하철, 공룡 책", "fears": ["SOUND", "WAITING"] }
 ```
+
+**PUT `/api/children/{childId}`** — 요청은 POST와 같고, 응답은 `200`에 POST와 같은 형식이다.
 
 **POST `/api/stories`** — 문장 생성까지 끝나면 응답한다. 그림은 `PENDING` 상태로 시작한다.
 
@@ -464,3 +470,6 @@ place photos, do not draw any real people from the photos
 | 2026-12-04 | 4장 | `GET /api/images/{imageId}` 추가 (API 12개 → 13개) | 그림을 조회 응답에 넣으면 반복 조회 때 매번 다시 받게 됨. 별도 주소로 분리해 캐시·재사용 |
 | 2026-12-04 | F-04 | 그림책 수정은 본문 문장(텍스트)만 가능, 장면 그림·처음이 한마디는 변경 불가. 장면 다시 그리기 제외 | 수정 범위를 단순하게 유지 |
 | 2026-12-04 | F-06 | 아이가 없을 때 `/api/home`은 `200`과 `child: null`을 반환, 지정한 `childId`가 없을 때만 `404` | 가입 직후 아이가 없는 것은 정상 상태이므로 에러로 다루지 않음 |
+| 2026-12-04 | F-02 | 여자아이 `character_desc` 문구를 `a {나이}-year-old Korean girl, shoulder-length brown hair, pink t-shirt, navy pants`로 정함. `PUT /api/children/{childId}` 응답은 POST와 같은 형태로 `200` | 스펙에 남자아이 예시와 POST 응답만 있었음 |
+| 2026-12-04 | F-02 | fears 중복은 보낸 순서를 유지하며 하나만 저장, 이름·좋아하는 것은 앞뒤 공백을 지우고 저장(지운 뒤 빈 좋아하는 것은 `null`) | 입력값 정리 |
+| 2026-12-04 | F-02 | 계정당 아이 1명 제한은 DB 제약 없이 서버에서 사용자 행을 잠근 뒤 확인 | DB는 1:N 유지, 동시 등록 방지 |
