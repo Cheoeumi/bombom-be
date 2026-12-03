@@ -46,7 +46,6 @@
 세션 쿠키 방식입니다. 회원가입 전까지는 서버 시작 시 만들어지는 관리자 계정으로 로그인합니다.
 - 로컬: 기본값 `admin123@example.com` / `123` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`로 변경 가능)
 - 배포(prod): 기본값 없음. 환경 변수 `ADMIN_EMAIL`, `ADMIN_PASSWORD`를 넣었을 때만 만듭니다
-요청 예시는 `http/auth.http`에 있습니다.
 
 ## 패키지 구조
 
