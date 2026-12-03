@@ -24,7 +24,32 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 
-# 회원가입 기능 전까지 쓰는 관리자 계정 (서버 시작 시 없으면 생성)
+# 관리자 계정 (서버 시작 시 없으면 생성). 값이 비어 있으면 만들지 않는다.
+# 배포(prod)에서는 기본값 없이 환경 변수 ADMIN_EMAIL, ADMIN_PASSWORD로만 받는다.
+bombom:
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+---
+# 로컬 개발 (기본 프로필). 비밀 값은 없고 환경 변수로 바꿀 수 있다.
+# 개인 설정이 더 필요하면 application-local.yml(커밋하지 않음)을 만들어 덮어쓴다.
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bombom}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+
 bombom:
   admin:
     email: ${ADMIN_EMAIL:admin123@example.com}
