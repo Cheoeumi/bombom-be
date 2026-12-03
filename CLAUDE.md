@@ -14,6 +14,7 @@ RULES_VERSION: R1
 |---|---|---|
 | 기획 문서 | `docs/PRD.md` | 무엇을, 왜 만드는지. 범위의 기준 |
 | 개발 스펙 | `docs/SPEC.md` | 화면·데이터·API·기능별 완료 조건. **구현의 기준** |
+| DB 스펙 | `docs/DB.md` | 스펙 3장을 컬럼 타입·제약 조건·인덱스·마이그레이션 계획까지 풀어 쓴 문서 |
 | 설계 결정 | `docs/decisions.md` | D1, D2… 형식의 결정 기록 |
 | 작업 기록 | `WORKLOG.md` | 기능별 작업 기록, 실패 원인, 포트폴리오 소재 |
 | Git 컨벤션 | `.claude/rules/git-convention.md` | 이슈 → `{type}/#이슈번호` 브랜치 → 커밋 → `develop`으로 PR |
