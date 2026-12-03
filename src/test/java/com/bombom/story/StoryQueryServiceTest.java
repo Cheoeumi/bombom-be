@@ -9,9 +9,9 @@ import static org.mockito.Mockito.verify;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -40,8 +40,14 @@ class StoryQueryServiceTest {
 	@Mock
 	ChildService childService;
 
-	@InjectMocks
 	StoryQueryService storyQueryService;
+
+	@BeforeEach
+	void setUp() {
+		// 소유자 확인은 실제 StoryOwnerChecker 로, 그 아래 ChildService 만 mock
+		storyQueryService = new StoryQueryService(storyRepository, storyPageRepository,
+			new StoryOwnerChecker(childService));
+	}
 
 	private static Story story() {
 		Story story = new Story(CHILD_ID, "서준이의 치과 가는 날", PlaceType.DENTIST, "하늘치과", Companion.MOM,

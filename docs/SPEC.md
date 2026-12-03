@@ -473,3 +473,4 @@ place photos, do not draw any real people from the photos
 | 2026-12-04 | F-02 | 여자아이 `character_desc` 문구를 `a {나이}-year-old Korean girl, shoulder-length brown hair, pink t-shirt, navy pants`로 정함. `PUT /api/children/{childId}` 응답은 POST와 같은 형태로 `200` | 스펙에 남자아이 예시와 POST 응답만 있었음 |
 | 2026-12-04 | F-02 | fears 중복은 보낸 순서를 유지하며 하나만 저장, 이름·좋아하는 것은 앞뒤 공백을 지우고 저장(지운 뒤 빈 좋아하는 것은 `null`) | 입력값 정리 |
 | 2026-12-04 | F-02 | 계정당 아이 1명 제한은 DB 제약 없이 서버에서 사용자 행을 잠근 뒤 확인 | DB는 1:N 유지, 동시 등록 방지 |
+| 2026-12-04 | F-04 | `DELETE /api/stories/{storyId}/pages/{pageNo}` 응답은 `200`에 쪽을 뺀 뒤의 이야기 전체(`GET /api/stories/{storyId}`와 같은 형식). PATCH `text`는 필수(공백만이면 400 `VALIDATION_FAILED`), 앞뒤 공백을 지우고 저장, 길이 제한 없음(컬럼 TEXT). 지운 쪽의 장면 그림(images 행)은 지우지 않음 | 스펙에 DELETE 응답·PATCH 입력 조건이 없었음. 번호가 당겨진 결과를 프런트가 바로 그릴 수 있게 함 |
