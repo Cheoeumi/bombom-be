@@ -28,5 +28,5 @@ server:
 # 회원가입 기능 전까지 쓰는 관리자 계정 (서버 시작 시 없으면 생성)
 bombom:
   admin:
-    email: ${ADMIN_EMAIL:admin123@.example.com}
+    email: ${ADMIN_EMAIL:admin123@example.com}
     password: ${ADMIN_PASSWORD:123}
