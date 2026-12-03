@@ -14,8 +14,9 @@
 
 1. Neon CLI 설치 후 로그인: `npm i -g neon`, `neon login`
 2. 프로젝트 루트에서 접속 정보 받기: `neon env pull` → `.env.local` (커밋하지 않는 파일)
-3. `src/main/resources/application-local.yml.example`을 `application-local.yml`로 복사합니다.
-4. 실행 (테이블은 Flyway가 `db/migration`의 SQL로 만듭니다)
+3. 실행 (테이블은 Flyway가 `db/migration`의 SQL로 만듭니다)
+
+로컬 설정은 `application.yml`의 `local` 프로필 부분에 있어 별도 파일 없이 실행됩니다. 개인 설정이 더 필요하면 `application-local.yml`(커밋하지 않음)을 만들어 덮어쓰세요.
 
 ```bash
 ./gradlew bootRun
@@ -38,11 +39,13 @@
 ./gradlew test
 ```
 
-테스트는 H2 인메모리 DB(PostgreSQL 모드)로 실행됩니다.
+테스트는 `test` 프로필(`application-test.yml`)로 H2 인메모리 DB(PostgreSQL 모드)에서 실행됩니다.
 
 ## 로그인
 
-세션 쿠키 방식입니다. 회원가입 전까지는 서버 시작 시 만들어지는 관리자 계정으로 로그인합니다. (`ADMIN_EMAIL`, `ADMIN_PASSWORD`로 변경 가능)
+세션 쿠키 방식입니다. 회원가입 전까지는 서버 시작 시 만들어지는 관리자 계정으로 로그인합니다.
+- 로컬: 기본값 `admin123@example.com` / `123` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`로 변경 가능)
+- 배포(prod): 기본값 없음. 환경 변수 `ADMIN_EMAIL`, `ADMIN_PASSWORD`를 넣었을 때만 만듭니다
 요청 예시는 `http/auth.http`에 있습니다.
 
 ## 패키지 구조

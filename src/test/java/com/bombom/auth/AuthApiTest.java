@@ -11,6 +11,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -94,5 +96,45 @@ class AuthApiTest {
 
 		mockMvc.perform(get("/api/home").session(session))
 			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void GET으로는_로그아웃되지_않는다() throws Exception {
+		MockHttpSession session = login();
+
+		mockMvc.perform(get("/api/auth/logout").session(session))
+			.andExpect(status().isNotFound());
+
+		// 세션이 그대로라 인증을 통과한다 (없는 API라 404)
+		mockMvc.perform(get("/api/home").session(session))
+			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void JSON이_아닌_요청은_400_VALIDATION_FAILED_본문을_준다() throws Exception {
+		mockMvc.perform(post("/api/auth/login")
+				.contentType(MediaType.TEXT_PLAIN).content(ADMIN_LOGIN))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.message").isNotEmpty());
+	}
+
+	@Test
+	void 세션에_비밀번호_해시가_남지_않는다() throws Exception {
+		MockHttpSession session = login();
+
+		SecurityContext context = (SecurityContext) session.getAttribute(
+			HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+		LoginUser loginUser = (LoginUser) context.getAuthentication().getPrincipal();
+		assertThat(loginUser.getPasswordHash()).isNull();
+		assertThat(context.getAuthentication().getCredentials()).isNull();
+	}
+
+	private MockHttpSession login() throws Exception {
+		MvcResult result = mockMvc.perform(post("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON).content(ADMIN_LOGIN))
+			.andExpect(status().isOk())
+			.andReturn();
+		return (MockHttpSession) result.getRequest().getSession(false);
 	}
 }

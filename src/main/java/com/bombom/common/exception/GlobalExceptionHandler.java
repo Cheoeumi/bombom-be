@@ -34,10 +34,17 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
-		// 없는 경로(404), 지원하지 않는 메서드(405) 같은 Spring MVC 표준 예외는 원래 상태 코드를 돌려준다.
-		// 해당하는 에러 코드가 13개 안에 없으므로 본문은 비운다.
+		// Spring MVC 표준 예외
+		// - 없는 경로(404), 지원하지 않는 메서드(405): 원래 상태 코드만 돌려준다 (해당하는 에러 코드가 13개 안에 없음)
+		// - 그 밖의 요청 오류(Content-Type 오류 415, 파라미터 누락·형식 오류 400 등): 400 VALIDATION_FAILED
 		if (e instanceof org.springframework.web.ErrorResponse springError) {
-			return ResponseEntity.status(springError.getStatusCode()).build();
+			int status = springError.getStatusCode().value();
+			if (status == 404 || status == 405) {
+				return ResponseEntity.status(status).build();
+			}
+			if (springError.getStatusCode().is4xxClientError()) {
+				return toResponse(ErrorCode.VALIDATION_FAILED, List.of());
+			}
 		}
 		log.error("처리하지 못한 예외", e);
 		return toResponse(ErrorCode.INTERNAL_ERROR, List.of());
