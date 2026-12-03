@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AuthApiTest {
 
 	private static final String ADMIN_LOGIN = """
-		{"email":"admin123@.example.com","password":"123"}
+		{"email":"admin123@example.com","password":"123"}
 		""";
 
 	@Autowired
@@ -35,7 +35,7 @@ class AuthApiTest {
 
 	@Test
 	void 관리자_계정이_만들어지고_비밀번호는_해시로_저장된다() {
-		User admin = userRepository.findByEmail("admin123@.example.com").orElseThrow();
+		User admin = userRepository.findByEmail("admin123@example.com").orElseThrow();
 		assertThat(admin.getPasswordHash()).isNotEqualTo("123").startsWith("$2");
 	}
 
@@ -44,7 +44,7 @@ class AuthApiTest {
 		MvcResult result = mockMvc.perform(post("/api/auth/login")
 				.contentType(MediaType.APPLICATION_JSON).content(ADMIN_LOGIN))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.email").value("admin123@.example.com"))
+			.andExpect(jsonPath("$.email").value("admin123@example.com"))
 			.andReturn();
 
 		MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
@@ -59,7 +59,7 @@ class AuthApiTest {
 	void 비밀번호가_틀리면_401_INVALID_CREDENTIALS() throws Exception {
 		mockMvc.perform(post("/api/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"email\":\"admin123@.example.com\",\"password\":\"wrong\"}"))
+				.content("{\"email\":\"admin123@example.com\",\"password\":\"wrong\"}"))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
 	}

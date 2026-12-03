@@ -16,5 +16,5 @@ spring:
 
 bombom:
   admin:
-    email: admin123@.example.com
+    email: admin123@example.com
     password: "123"
