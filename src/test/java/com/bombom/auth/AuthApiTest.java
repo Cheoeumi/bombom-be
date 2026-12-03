@@ -50,9 +50,9 @@ class AuthApiTest {
 		MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
 		assertThat(session).isNotNull();
 
-		// 아직 없는 API라도 인증을 통과하면 401이 아니다
+		// 아직 없는 API: 인증은 통과하고 500이 아닌 404
 		mockMvc.perform(get("/api/home").session(session))
-			.andExpect(result2 -> assertThat(result2.getResponse().getStatus()).isNotEqualTo(401));
+			.andExpect(status().isNotFound());
 	}
 
 	@Test
