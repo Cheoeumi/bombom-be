@@ -1,6 +1,7 @@
 // TEMP: 팀원 이슈 #8 담당. 해당 PR 머지 후 정리
 package com.bombom.story;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,4 +20,7 @@ public interface StoryRepository extends JpaRepository<Story, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select s from Story s where s.id = :id")
 	Optional<Story> findByIdForUpdate(@Param("id") Long id);
+
+	/** 홈 책장 (#14, F-06). 최신순(created_at 내림차순, 같으면 id 내림차순). idx_stories_child_id_created_at 사용 */
+	List<Story> findByChildIdOrderByCreatedAtDescIdDesc(Long childId);
 }

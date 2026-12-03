@@ -474,3 +474,4 @@ place photos, do not draw any real people from the photos
 | 2026-12-04 | F-02 | fears 중복은 보낸 순서를 유지하며 하나만 저장, 이름·좋아하는 것은 앞뒤 공백을 지우고 저장(지운 뒤 빈 좋아하는 것은 `null`) | 입력값 정리 |
 | 2026-12-04 | F-02 | 계정당 아이 1명 제한은 DB 제약 없이 서버에서 사용자 행을 잠근 뒤 확인 | DB는 1:N 유지, 동시 등록 방지 |
 | 2026-12-04 | F-04 | `DELETE /api/stories/{storyId}/pages/{pageNo}` 응답은 `200`에 쪽을 뺀 뒤의 이야기 전체(`GET /api/stories/{storyId}`와 같은 형식). PATCH `text`는 필수(공백만이면 400 `VALIDATION_FAILED`), 앞뒤 공백을 지우고 저장, 길이 제한 없음(컬럼 TEXT). 지운 쪽의 장면 그림(images 행)은 지우지 않음 | 스펙에 DELETE 응답·PATCH 입력 조건이 없었음. 번호가 당겨진 결과를 프런트가 바로 그릴 수 있게 함 |
+| 2026-12-04 | F-06 | `GET /api/home`: `childId` 생략 시 "첫 번째 아이"는 계정의 아이 중 `id`가 가장 작은 아이. 이야기 최신순은 `created_at` 내림차순, 같으면 `id` 내림차순. `createdAt`은 `Asia/Seoul` 기준 날짜(`YYYY-MM-DD`). `pageCount`는 현재 남은 쪽 수. `coverImageUrl`은 현재 1쪽(`page_no=1`, 쪽을 빼면 당겨진 새 1쪽)의 그림이 `DONE`이고 `image_id`가 있을 때만 `/api/images/{id}`, 아니면 `null`. `childId` 형식 오류는 400 `VALIDATION_FAILED` | 스펙에 첫 번째 아이·정렬 동점·표지 조건이 정해져 있지 않았음 |
