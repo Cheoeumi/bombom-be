@@ -464,3 +464,4 @@ place photos, do not draw any real people from the photos
 | 2026-12-04 | 4장 | `GET /api/images/{imageId}` 추가 (API 12개 → 13개) | 그림을 조회 응답에 넣으면 반복 조회 때 매번 다시 받게 됨. 별도 주소로 분리해 캐시·재사용 |
 | 2026-12-04 | F-04 | 그림책 수정은 본문 문장(텍스트)만 가능, 장면 그림·처음이 한마디는 변경 불가. 장면 다시 그리기 제외 | 수정 범위를 단순하게 유지 |
 | 2026-12-04 | F-06 | 아이가 없을 때 `/api/home`은 `200`과 `child: null`을 반환, 지정한 `childId`가 없을 때만 `404` | 가입 직후 아이가 없는 것은 정상 상태이므로 에러로 다루지 않음 |
+| 2026-12-04 | F-03 | 규칙 점검의 힘들어하는 것 → 장면 매핑을 장소별로 확정 (치과: SOUND→TOOL_SOUND, WAITING→WAIT, LIGHT→LIGHT, TOUCH→TOUCH / 미용실: SOUND→TOOL_SOUND·WASH_DRY, WAITING→WAIT, TOUCH→TOUCH·GOWN·WASH_DRY / 마트: WAITING→LINE_UP, CROWD→CROWD). 그 밖의 조합은 장소와 관련 없는 것으로 보고 점검하지 않음. 금지 표현 목록은 `prompts/forbidden-phrases.txt` | 6-1의 매핑이 예시(등)로만 적혀 있어 PRD 5장 장소별 걱정 포인트 기준으로 정함 |
