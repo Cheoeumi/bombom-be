@@ -11,8 +11,9 @@
 ## 실행 방법
 
 1. PostgreSQL에 `bombom` 데이터베이스를 생성합니다.
-2. 필요하면 환경변수로 DB 접속 정보를 지정합니다. (`.env.example` 참고, 기본값: `localhost:5432/bombom`, `postgres`/`postgres`)
-3. 실행
+2. `src/main/resources/application-local.yml.example`을 `application-local.yml`로 복사합니다. (커밋하지 않는 파일)
+3. 필요하면 환경변수로 DB 접속 정보를 지정합니다. (`.env.example` 참고)
+4. 실행 (테이블은 Flyway가 `db/migration`의 SQL로 만듭니다)
 
 ```bash
 ./gradlew bootRun
@@ -30,10 +31,15 @@
 
 테스트는 H2 인메모리 DB(PostgreSQL 모드)로 실행됩니다.
 
+## 로그인
+
+세션 쿠키 방식입니다. 회원가입 전까지는 서버 시작 시 만들어지는 관리자 계정으로 로그인합니다. (`ADMIN_EMAIL`, `ADMIN_PASSWORD`로 변경 가능)
+요청 예시는 `http/auth.http`에 있습니다.
+
 ## 패키지 구조
 
 ```
-com.cheoeumi.bombom
-├── global      # 공통 설정, 공통 엔티티, 예외 처리 등
-└── domain      # 도메인별 기능 (controller / service / repository / entity / dto)
+com.bombom
+├── auth      로그인·로그아웃, 사용자
+└── common    예외 처리, 응답 형식, 설정
 ```
