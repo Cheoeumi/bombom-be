@@ -1,0 +1,11 @@
+.git
+.gradle
+build
+.idea
+.vscode
+.claude
+node_modules
+.neon
+.env
+.env.*
+src/main/resources/application-local.yml
