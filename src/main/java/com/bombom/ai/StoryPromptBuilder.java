@@ -78,7 +78,8 @@ public class StoryPromptBuilder {
 			"reason", input.reason(),
 			"placeNotes", orNone(input.placeNotes()),
 			"placeSceneOrder", PLACE_SCENE_ORDER.get(input.placeType()))
-		).replace("{{recentVisits}}", recentVisits(input.recentVisits()));
+		).replace("{{companionRole}}", input.companion().getSceneRole())
+			.replace("{{recentVisits}}", recentVisits(input.recentVisits()));
 	}
 
 	public String retry(List<RuleViolation> violations) {

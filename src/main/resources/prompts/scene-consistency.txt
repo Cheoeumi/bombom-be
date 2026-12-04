@@ -1,2 +1,3 @@
 # 2쪽 이후, 1쪽 그림을 참고 이미지로 넣을 때 붙이는 문장 (스펙 6-2 [일관성])
-keep the same characters and drawing style as the first reference image
+# 1쪽 그림은 생김새·그림체만 맞추는 데 쓰고, 구도·인물 구성은 이 쪽 장면 설명대로 새로 그리게 한다.
+use the first reference image only to keep the same faces, hair, clothes and drawing style; do not copy its composition or background, and draw only the people described for this scene

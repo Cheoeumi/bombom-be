@@ -106,14 +106,18 @@ public class SceneImageService {
 
 	/** 한 쪽 그림을 만들어 저장한다. 성공하면 JPEG 바이트, 실패하면 null */
 	private byte[] generatePage(SceneJob job, ScenePage page, byte[] firstPageJpeg) {
+		// 1쪽 그림은 동행자가 나오는 쪽에만 참고로 넣는다. 동행자가 없는 장면(예: 진료 의자)에 넣으면
+		// 1쪽의 엄마·아빠 얼굴이 치과 의사·미용사 같은 다른 어른에게 옮겨 가 "엄마가 둘"처럼 보인다 (#43).
+		boolean useFirstPage = firstPageJpeg != null
+			&& ScenePromptBuilder.companionInScene(job.companion(), page.sceneDesc());
 		List<byte[]> references = new ArrayList<>();
-		if (firstPageJpeg != null) {
+		if (useFirstPage) {
 			references.add(firstPageJpeg);
 		}
 		job.uploads().stream().limit(MAX_REFERENCES - references.size()).forEach(references::add);
 
-		String prompt = scenePromptBuilder.build(job.characterDesc(), job.companion().getSceneDesc(),
-			page.sceneDesc(), !job.uploads().isEmpty(), firstPageJpeg != null);
+		String prompt = scenePromptBuilder.build(job.characterDesc(), job.companion(),
+			page.sceneDesc(), !job.uploads().isEmpty(), useFirstPage);
 		if (aiProperties.logRaw()) {
 			log.info("[AI 원문] 장면 그림 프롬프트 storyId={}, pageId={}\n{}", job.storyId(), page.pageId(), prompt);
 		}

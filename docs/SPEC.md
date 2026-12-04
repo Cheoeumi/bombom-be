@@ -410,17 +410,22 @@ LLM에서는 정해진 JSON만 받고, 서버가 규칙으로 점검한 뒤에�
 - 프롬프트 조립 (쪽마다):
 
 ```
-[고정 스타일] soft hand-drawn children's picture book illustration, crayon texture,
-gentle pastel colors, simple composition, calm and friendly mood, no text, no scary elements
-[주인공] {children.character_desc}, calm and relaxed expression
-[동행자] {엄마 또는 아빠 고정 설명}
-[장면] {story_pages.scene_desc}
+[장면] {story_pages.scene_desc}  ← 맨 앞에 두어 그 쪽 문장 내용을 가장 크게 반영
+[주인공] The child: {children.character_desc}, calm and relaxed expression.
+[동행자] (scene_desc에 mother/father가 나오는 쪽에만) The {mother|father}: {엄마 또는 아빠 고정 설명}.
+Draw exactly one {mother|father} in the picture.
 [장소 참고] (업로드 사진이 있을 때) match the colors, furniture layout and atmosphere of the reference
 place photos, do not draw any real people from the photos
-[일관성] (2쪽 이후) keep the same characters and drawing style as the first reference image
+[일관성] (2쪽 이후) use the first reference image only to keep the same faces, hair, clothes and drawing
+style; do not copy its composition or background, and draw only the people described for this scene
+[고정 스타일] soft hand-drawn children's picture book illustration, crayon texture,
+gentle pastel colors, simple composition, calm and friendly mood, no scary elements
+[글자 금지] wordless illustration: no speech bubbles, no thought bubbles, no captions, no letters, no text anywhere in the picture
 ```
 
-- 참고 이미지 순서: `input_image_0` = 1쪽 그림(2쪽 이후에만), 나머지 = 업로드 사진 (총 4장 이하)
+- 동행자는 모든 쪽에 나오지 않아도 된다. 문장 생성(6-1)에서 `scene_desc`에 동행자가 그 장면에 있을 때만 "the mother"/"the father"를 한 번 쓰게 하고, 그림 프롬프트는 그 단어가 있을 때만 동행자 설명을 붙인다
+
+- 참고 이미지 순서: `input_image_0` = 1쪽 그림(2쪽 이후, **동행자가 나오는 쪽에만**), 나머지 = 업로드 사진 (총 4장 이하). 동행자가 없는 쪽에 1쪽 그림을 넣으면 1쪽의 엄마·아빠 얼굴이 치과 의사·미용사에게 옮겨 가므로 넣지 않는다
 - 비동기 처리: Spring `@Async` + 스레드 풀(동시 4개). 각 쪽의 결과를 받는 즉시 저장하고 상태를 바꾼다
 - 모델 이름·이미지 크기·스타일 문장은 설정 파일로 분리한다
 - 프롬프트와 응답 원문(그림은 저장 여부만)은 개발 중 로그로 남겨 회고·스터디 문서의 근거로 사용한다
@@ -481,3 +486,4 @@ place photos, do not draw any real people from the photos
 | 2026-12-04 | F-01, F-06 | 로그인 후 첫 화면을 항상 S2로 변경. 아이가 없으면 S3으로 바로 보내지 않고 S2에 아이 등록 안내와 "아이 등록하기" 버튼을 보여 줌. API는 바뀌지 않음 | 로그인 후 홈을 거치지 않고 프로필 화면으로 바로 가면 홈이 없는 것처럼 보여 어색함 |
 | 2026-12-04 | F-03 | 장면 그림 참고 이미지(업로드 사진, 1쪽 그림)를 긴 변 500px 이하 JPEG로 줄여서 보냄. Cloudflare 실패 로그에 HTTP 상태와 오류 메시지를 남김 | FLUX.2 klein은 입력 이미지가 512x512보다 작아야 해서, 원본 사진을 그대로 보내면 400으로 모든 쪽의 그림이 실패함 (#37) |
 | 2026-12-04 | F-03 | Cloudflare 요청 주소에서 모델 이름의 `/`를 인코딩하지 않고 경로 그대로 붙임 | URI 템플릿 변수로 넣으면 `%2F`로 바뀌어 Cloudflare가 400 "No route for that URI"를 주고 모든 장면 그림이 실패함 (#40) |
+| 2026-12-04 | F-03 | 장면 그림 프롬프트: 장면 설명을 맨 앞에, 동행자 설명은 장면에 동행자가 있는 쪽에만 붙이고 "한 명만" 명시, 1쪽 참고 그림은 동행자가 나오는 쪽에만 넣고 생김새·그림체에만 사용, 다른 어른은 동행자와 다른 생김새로 적기, 말풍선·글자 금지 추가. 문장 프롬프트의 sceneDesc 규칙도 같은 기준으로 변경 | 그림이 문장과 맞지 않고, 엄마가 두 명 그려지거나 보호자가 모든 쪽에 고정으로 나오고, 말풍선이 생김 (#43) |
