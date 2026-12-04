@@ -1,10 +1,15 @@
-// TEMP: 팀원 이슈 #8 담당. 해당 PR 머지 후 정리
 package com.bombom.story;
 
-/**
- * stories.companion (스펙 3장). MOM(엄마), DAD(아빠)
- */
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/** 함께 가는 사람 (스펙 3장 companion) */
+@Getter
+@RequiredArgsConstructor
 public enum Companion {
-	MOM,
-	DAD
+	MOM("엄마"),
+	DAD("아빠");
+
+	/** 문장에 나오는 호칭 */
+	private final String label;
 }
