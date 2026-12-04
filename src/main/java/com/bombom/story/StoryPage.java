@@ -87,6 +87,17 @@ public class StoryPage {
 		this.edited = true;
 	}
 
+	/** 장면 그림 완성 (#10, F-03). image_id·image_status 만 바꾼다 (@DynamicUpdate) */
+	public void markImageDone(Long imageId) {
+		this.imageId = imageId;
+		this.imageStatus = ImageStatus.DONE;
+	}
+
+	/** 장면 그림 생성 실패 (#10). 화면은 기본 일러스트를 보여 준다 */
+	public void markImageFailed() {
+		this.imageStatus = ImageStatus.FAILED;
+	}
+
 	/** 쪽 빼기 후 번호 당기기 (#12, F-04) */
 	public void changePageNo(int pageNo) {
 		this.pageNo = (short)pageNo;

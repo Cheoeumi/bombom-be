@@ -1,12 +1,16 @@
 package com.bombom.story;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +26,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.bombom.ai.AiCallException;
+import com.bombom.ai.ImageAiClient;
+import com.bombom.ai.SceneTestImages;
 import com.bombom.ai.StoryAiFixtures;
 import com.bombom.ai.TextAiClient;
 import com.bombom.auth.User;
@@ -68,6 +74,30 @@ class StoryCreateApiTest {
 
 	@MockitoBean
 	TextAiClient textAiClient;
+
+	@MockitoBean
+	ImageAiClient imageAiClient;
+
+	@Test
+	void 저장이_끝나면_장면_그림을_비동기로_채운다() throws Exception {
+		Owner owner = newOwner();
+		when(textAiClient.chat(anyList())).thenReturn(StoryAiFixtures.VALID_DENTIST_JSON);
+		when(imageAiClient.generate(anyString(), anyList())).thenReturn(SceneTestImages.png(64, 64));
+
+		MvcResult result = mockMvc.perform(post("/api/stories").session(owner.session())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(body(owner.childId(), "[]")))
+			.andExpect(status().isCreated())
+			.andReturn();
+		Long storyId = ((Number)JsonPath.read(result.getResponse().getContentAsString(), "$.id")).longValue();
+
+		await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
+			assertThat(storyPageRepository.findByStoryIdOrderByPageNoAsc(storyId))
+				.extracting(StoryPage::getImageStatus).containsOnly(ImageStatus.DONE));
+		mockMvc.perform(get("/api/stories/{storyId}", storyId).session(owner.session()))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.pages[0].imageUrl").isNotEmpty());
+	}
 
 	@Test
 	void 문장_생성까지_끝나면_201과_PENDING_그림으로_응답하고_저장한다() throws Exception {

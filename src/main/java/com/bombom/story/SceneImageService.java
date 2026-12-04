@@ -1,0 +1,153 @@
+package com.bombom.story;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import com.bombom.ai.AiConfig;
+import com.bombom.ai.AiProperties;
+import com.bombom.ai.ImageAiClient;
+import com.bombom.ai.JpegConverter;
+import com.bombom.ai.ScenePromptBuilder;
+import com.bombom.child.Child;
+import com.bombom.child.ChildRepository;
+import com.bombom.image.Image;
+import com.bombom.image.ImageKind;
+import com.bombom.image.ImageRepository;
+import com.bombom.image.ImageService;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * 장면 그림 비동기 생성 (F-03 동작 3, 스펙 6-2).
+ * - 이야기가 커밋된 뒤 시작한다 (StoryCreatedEvent).
+ * - 1쪽을 먼저 만든다 (참고 이미지: 업로드 사진 최대 3장).
+ * - 나머지 쪽은 병렬로 만든다 (참고 이미지: 1쪽 그림 + 업로드 사진, 총 4장 이하) → 캐릭터 일관성.
+ * - 쪽마다 결과를 받는 즉시 JPEG(품질 85)로 저장하고 DONE, 실패하면 FAILED (클라이언트가 1회 재시도).
+ * - 스레드 풀은 동시 4개. 기다리는 작업이 스레드를 붙잡지 않도록 CompletableFuture 로 이어 붙인다.
+ * 로그에는 ID만 남긴다 (CLAUDE.md 3장).
+ */
+@Slf4j
+@Service
+public class SceneImageService {
+
+	private static final int MAX_REFERENCES = 4;
+
+	private final StoryRepository storyRepository;
+	private final StoryPageRepository storyPageRepository;
+	private final ChildRepository childRepository;
+	private final ImageRepository imageRepository;
+	private final ImageService imageService;
+	private final ImageAiClient imageAiClient;
+	private final ScenePromptBuilder scenePromptBuilder;
+	private final AiProperties aiProperties;
+	private final TransactionTemplate transactionTemplate;
+	private final Executor executor;
+
+	public SceneImageService(StoryRepository storyRepository, StoryPageRepository storyPageRepository,
+		ChildRepository childRepository, ImageRepository imageRepository, ImageService imageService,
+		ImageAiClient imageAiClient, ScenePromptBuilder scenePromptBuilder, AiProperties aiProperties,
+		TransactionTemplate transactionTemplate, @Qualifier(AiConfig.SCENE_IMAGE_EXECUTOR) Executor executor) {
+		this.storyRepository = storyRepository;
+		this.storyPageRepository = storyPageRepository;
+		this.childRepository = childRepository;
+		this.imageRepository = imageRepository;
+		this.imageService = imageService;
+		this.imageAiClient = imageAiClient;
+		this.scenePromptBuilder = scenePromptBuilder;
+		this.aiProperties = aiProperties;
+		this.transactionTemplate = transactionTemplate;
+		this.executor = executor;
+	}
+
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	public void onStoryCreated(StoryCreatedEvent event) {
+		generateAll(event.storyId());
+	}
+
+	/** 이야기의 모든 쪽 그림 생성을 시작한다. 모든 쪽이 끝나면 완료되는 future (테스트에서 기다릴 때 사용) */
+	public CompletableFuture<Void> generateAll(Long storyId) {
+		SceneJob job = transactionTemplate.execute(status -> loadJob(storyId));
+		if (job == null || job.pages().isEmpty()) {
+			return CompletableFuture.completedFuture(null);
+		}
+		log.info("장면 그림 생성 시작: storyId={}, pages={}, uploads={}", storyId, job.pages().size(),
+			job.uploads().size());
+
+		ScenePage first = job.pages().get(0);
+		List<ScenePage> rest = job.pages().subList(1, job.pages().size());
+		return CompletableFuture
+			.supplyAsync(() -> generatePage(job, first, null), executor)
+			.thenCompose(firstJpeg -> CompletableFuture.allOf(rest.stream()
+				.map(page -> CompletableFuture.runAsync(() -> generatePage(job, page, firstJpeg), executor))
+				.toArray(CompletableFuture[]::new)))
+			.whenComplete((ignored, error) -> log.info("장면 그림 생성 끝: storyId={}", storyId));
+	}
+
+	/** 한 쪽 그림을 만들어 저장한다. 성공하면 JPEG 바이트, 실패하면 null */
+	private byte[] generatePage(SceneJob job, ScenePage page, byte[] firstPageJpeg) {
+		List<byte[]> references = new ArrayList<>();
+		if (firstPageJpeg != null) {
+			references.add(firstPageJpeg);
+		}
+		job.uploads().stream().limit(MAX_REFERENCES - references.size()).forEach(references::add);
+
+		String prompt = scenePromptBuilder.build(job.characterDesc(), job.companion().getSceneDesc(),
+			page.sceneDesc(), !job.uploads().isEmpty(), firstPageJpeg != null);
+		if (aiProperties.logRaw()) {
+			log.info("[AI 원문] 장면 그림 프롬프트 storyId={}, pageId={}\n{}", job.storyId(), page.pageId(), prompt);
+		}
+
+		try {
+			byte[] jpeg = JpegConverter.toJpeg(imageAiClient.generate(prompt, references));
+			transactionTemplate.executeWithoutResult(status -> {
+				Image image = imageService.save(job.userId(), ImageKind.SCENE, "image/jpeg", jpeg);
+				storyPageRepository.findById(page.pageId()).ifPresent(p -> p.markImageDone(image.getId()));
+			});
+			log.info("장면 그림 저장: storyId={}, pageId={}", job.storyId(), page.pageId());
+			return jpeg;
+		} catch (RuntimeException e) {
+			// AiCallException(키 없음·호출 실패·형식 오류)과 저장 오류 모두 이 쪽만 FAILED 로 두고 다른 쪽은 계속 만든다
+			log.warn("장면 그림 실패: storyId={}, pageId={}, reason={}", job.storyId(), page.pageId(),
+				e.getClass().getSimpleName());
+			transactionTemplate.executeWithoutResult(status ->
+				storyPageRepository.findById(page.pageId()).ifPresent(StoryPage::markImageFailed));
+			return null;
+		}
+	}
+
+	private SceneJob loadJob(Long storyId) {
+		Story story = storyRepository.findById(storyId).orElse(null);
+		if (story == null) {
+			return null;
+		}
+		Child child = childRepository.findById(story.getChildId()).orElse(null);
+		if (child == null) {
+			return null;
+		}
+		List<ScenePage> pages = storyPageRepository.findByStoryIdOrderByPageNoAsc(storyId).stream()
+			.filter(page -> page.getImageStatus() == ImageStatus.PENDING)
+			.map(page -> new ScenePage(page.getId(), page.getSceneDesc()))
+			.toList();
+		List<byte[]> uploads = story.getUploadImageIds().isEmpty() ? List.of()
+			: imageRepository.findAllById(story.getUploadImageIds()).stream()
+				.filter(image -> image.getKind() == ImageKind.UPLOAD && image.isOwnedBy(child.getUserId()))
+				.map(Image::getData)
+				.toList();
+		return new SceneJob(storyId, child.getUserId(), child.getCharacterDesc(), story.getCompanion(), pages, uploads);
+	}
+
+	private record SceneJob(Long storyId, Long userId, String characterDesc, Companion companion,
+		List<ScenePage> pages, List<byte[]> uploads) {
+	}
+
+	private record ScenePage(Long pageId, String sceneDesc) {
+	}
+}

@@ -1,0 +1,2 @@
+# 2쪽 이후, 1쪽 그림을 참고 이미지로 넣을 때 붙이는 문장 (스펙 6-2 [일관성])
+keep the same characters and drawing style as the first reference image
