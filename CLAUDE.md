@@ -20,7 +20,7 @@ RULES_VERSION: R2
 | Git 컨벤션 | `.claude/rules/git-convention.md` | 이슈 → `{type}/#이슈번호` 브랜치 → 커밋 → `develop`으로 PR |
 
 - 문서와 코드가 다르면 **스펙이 기준**이다. 코드를 스펙에 맞추거나, 스펙을 바꿔야 하면 먼저 사용자에게 묻는다
-- 기술 스택: React(Vite) · Spring Boot 3 + JPA · PostgreSQL(Neon) · Groq(문장) · Cloudflare Workers AI FLUX.2(그림) · Vercel/Render 배포
+- 기술 스택: React(Vite) · Spring Boot 4 + JPA · PostgreSQL(Neon) · Groq(문장) · Cloudflare Workers AI FLUX.2(그림) · Vercel/Render 배포
 
 ---
 
