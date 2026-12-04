@@ -2,6 +2,9 @@ package com.bombom.image;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -74,6 +77,29 @@ public class ImageService {
 			throw new BusinessException(ErrorCode.FORBIDDEN);
 		}
 		return new ImageFile(image.getContentType(), image.getData());
+	}
+
+	/**
+	 * 이야기 생성(#8)에 쓸 업로드 사진 확인. 없거나 업로드 사진(UPLOAD)이 아니면 IMAGE_NOT_FOUND,
+	 * 다른 사용자의 사진이면 FORBIDDEN. 이미지 바이트는 읽지 않는다.
+	 */
+	@Transactional(readOnly = true)
+	public void checkUploads(Long userId, List<Long> imageIds) {
+		if (imageIds.isEmpty()) {
+			return;
+		}
+		Map<Long, ImageOwner> owners = imageRepository.findOwnersByIds(imageIds).stream()
+			.collect(Collectors.toMap(ImageOwner::id, owner -> owner));
+		for (Long imageId : imageIds) {
+			ImageOwner owner = owners.get(imageId);
+			if (owner == null || owner.kind() != ImageKind.UPLOAD) {
+				throw new BusinessException(ErrorCode.IMAGE_NOT_FOUND);
+			}
+			if (!owner.userId().equals(userId)) {
+				log.warn("다른 사용자의 업로드 사진 사용 시도: imageId={}, userId={}", imageId, userId);
+				throw new BusinessException(ErrorCode.FORBIDDEN);
+			}
+		}
 	}
 
 	private byte[] readBytes(MultipartFile file) {
