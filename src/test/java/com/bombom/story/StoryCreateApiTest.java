@@ -158,6 +158,22 @@ class StoryCreateApiTest {
 	}
 
 	@Test
+	void 같은_사진을_두_번_보내면_한_번만_저장한다() throws Exception {
+		Owner owner = newOwner();
+		Long uploadId = saveImage(owner.userId(), ImageKind.UPLOAD);
+		when(textAiClient.chat(anyList())).thenReturn(StoryAiFixtures.VALID_DENTIST_JSON);
+
+		MvcResult result = mockMvc.perform(post("/api/stories").session(owner.session())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(body(owner.childId(), "[" + uploadId + "," + uploadId + "]")))
+			.andExpect(status().isCreated())
+			.andReturn();
+
+		Long storyId = ((Number)JsonPath.read(result.getResponse().getContentAsString(), "$.id")).longValue();
+		assertThat(storyRepository.findById(storyId).orElseThrow().getUploadImageIds()).containsExactly(uploadId);
+	}
+
+	@Test
 	void 사진이_4장이면_400() throws Exception {
 		Owner owner = newOwner();
 
