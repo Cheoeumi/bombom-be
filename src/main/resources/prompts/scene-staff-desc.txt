@@ -1,0 +1,7 @@
+# 직원 생김새 (장소_동행자=설명). 보호자와 헷갈리지 않게 동행자와 성별·머리·옷을 다르게 정한다.
+DENTIST_MOM=a male dentist with short gray hair and glasses, white coat
+DENTIST_DAD=a female dentist with a short bob haircut, light green uniform
+HAIR_MOM=a young male hairdresser with short wavy brown hair, black apron
+HAIR_DAD=a young female hairdresser with a high ponytail, pink apron
+MART_MOM=a male cashier with short curly hair, green apron
+MART_DAD=a female cashier with a braid, green apron

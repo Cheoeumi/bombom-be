@@ -412,7 +412,10 @@ LLM에서는 정해진 JSON만 받고, 서버가 규칙으로 점검한 뒤에�
 ```
 [장면] {story_pages.scene_desc}  ← 맨 앞에 두어 그 쪽 문장 내용을 가장 크게 반영
 [주인공] The child: {children.character_desc}, calm and relaxed expression.
-[동행자] (scene_desc에 mother/father가 나오는 쪽에만) The {mother|father}: {엄마 또는 아빠 고정 설명}.
+[직원] (직원이 일하는 장면에만, 이때 [동행자]는 넣지 않음) The {dentist|hairdresser|cashier}: {장소·동행자별 직원 고정 설명}.
+The {staff} is the only adult in the picture and is the one doing the work; no mother, no father and no
+other parent in this picture.
+[동행자] (직원이 일하는 장면이 아니고 scene_desc에 mother/father가 나오는 쪽에만) The {mother|father}: {엄마 또는 아빠 고정 설명}.
 Draw exactly one {mother|father} in the picture. The {mother|father} is the child's parent, not a staff
 member: no uniform, no gown, no tools, and does not treat, cut hair or work at the counter.
 [장소 참고] (업로드 사진이 있을 때) match the colors, furniture layout and atmosphere of the reference
@@ -426,9 +429,14 @@ and rosy cheeks, few details, simple background, crayon texture, calm and friend
 ```
 
 - 동행자는 보호자 역할만 한다. 문장 생성(6-1)에서 치료·머리 자르기·계산은 직원이 하는 것으로 쓰고, 직원은 동행자와 성별·생김새·옷이 다르게 적는다 (아빠와 가면 여자 직원, 엄마와 가면 남자 직원)
+- 직원이 일하는 장면(치과: CHAIR·TOOL_SOUND·LIGHT·TOUCH, 미용실: CHAIR·GOWN·TOOL_SOUND·TOUCH·WASH_DRY, 마트: PAY)에는 동행자를 그리지 않는다. 어른이 둘이면 그림 AI가 보호자에게 가위·기구를 쥐여 주는 일이 생기기 때문이다
+    - 문장 생성(6-1)에서 이 장면의 `scene_desc`에는 동행자를 쓰지 않고 직원을 반드시 적게 한다
+    - 그래도 `scene_desc`에 동행자가 나오면 서버가 그 부분("the father and", "while the father ...", "the father ... while" 앞부분)을 지우고, 지울 수 없는 문장은 뺀다
+    - 동행자 설명 대신 [직원] 줄을 넣는다. 직원 생김새는 `prompts/scene-staff-desc.txt`에 장소·동행자별로 고정 (아빠와 가면 여자 직원, 엄마와 가면 남자 직원)
+    - 1쪽 그림도 참고로 넣지 않는다 (1쪽의 보호자 얼굴이 직원에게 옮겨 가지 않게)
 - 동행자는 모든 쪽에 나오지 않아도 된다. 문장 생성(6-1)에서 `scene_desc`에 동행자가 그 장면에 있을 때만 "the mother"/"the father"를 한 번 쓰게 하고, 그림 프롬프트는 그 단어가 있을 때만 동행자 설명을 붙인다
 
-- 참고 이미지 순서: `input_image_0` = 1쪽 그림(2쪽 이후, **동행자가 나오는 쪽에만**), 나머지 = 업로드 사진 (총 4장 이하). 동행자가 없는 쪽에 1쪽 그림을 넣으면 1쪽의 엄마·아빠 얼굴이 치과 의사·미용사에게 옮겨 가므로 넣지 않는다
+- 참고 이미지 순서: `input_image_0` = 1쪽 그림(2쪽 이후, **동행자를 그리는 쪽에만**), 나머지 = 업로드 사진 (총 4장 이하). 동행자가 없는 쪽에 1쪽 그림을 넣으면 1쪽의 엄마·아빠 얼굴이 치과 의사·미용사에게 옮겨 가므로 넣지 않는다
 - 비동기 처리: Spring `@Async` + 스레드 풀(동시 4개). 각 쪽의 결과를 받는 즉시 저장하고 상태를 바꾼다
 - 모델 이름·이미지 크기·스타일 문장은 설정 파일로 분리한다
 - 프롬프트와 응답 원문(그림은 저장 여부만)은 개발 중 로그로 남겨 회고·스터디 문서의 근거로 사용한다
@@ -494,3 +502,4 @@ and rosy cheeks, few details, simple background, crayon texture, calm and friend
 | 2026-12-04 | F-02·F-03·F-06 | 화면·문서의 "힘들어하는 것"을 "미리 알려 줄 것"으로 변경. 코드 값(`fears`)·DB 컬럼·AI 프롬프트 문장은 그대로 | 아이를 부정적으로 묘사하지 않고, 이 정보가 이야기에서 쓰이는 방식(미리 장면으로 알려 줌)과 맞추기 위해 |
 | 2026-12-04 | F-03 | 장면 그림 고정 스타일을 더 단순한 그림책 그림체(굵은 선, 단색 면, 단순한 얼굴, 단순한 배경)로 변경. 동행자는 보호자 역할만 하고 치료·머리 자르기·계산은 직원이 하도록 문장·그림 프롬프트에 명시 | 그림이 복잡하다는 의견, 아빠가 치과 치료를 하는 그림이 나옴 |
 | 2026-12-04 | F-05 | 다녀온 뒤 기록의 "힘들었던 점"을 "다음에 더 알려 줄 것"으로 변경. 코드 값(`hardPoints`)·DB 컬럼·AI 프롬프트 문장은 그대로 | 기록 문구를 아이를 부정적으로 묘사하지 않게 순화 |
+| 2026-12-04 | F-03 | 직원이 일하는 장면(치과 진료·미용실 머리 자르기·마트 계산)에는 보호자를 그리지 않고 직원만 그림. 장면 설명의 보호자 부분을 서버가 지우고, 직원 생김새를 고정 문장으로 넣고, 1쪽 그림 참고도 넣지 않음 | 프롬프트로 지시해도 배포된 미용실 이야기에서 아빠가 머리를 자르는 그림이 나옴 (#53) |
