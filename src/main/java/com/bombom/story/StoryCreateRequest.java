@@ -34,12 +34,13 @@ public record StoryCreateRequest(
 	String placeNotes
 ) {
 
-	/** 앞뒤 공백을 지우고, 빈 선택 입력은 null 로 바꾼 뒤 검증한다 */
+	/** 앞뒤 공백을 지우고, 빈 선택 입력은 null 로 바꾸고, 사진 ID 중복을 없앤 뒤 검증한다 */
 	public StoryCreateRequest {
 		placeName = blankToNull(placeName);
 		reason = reason == null ? null : reason.strip();
 		placeNotes = blankToNull(placeNotes);
-		uploadImageIds = uploadImageIds == null ? List.of() : uploadImageIds;
+		// 같은 사진을 두 번 보내도 한 번만 쓴다 (순서 유지)
+		uploadImageIds = uploadImageIds == null ? List.of() : uploadImageIds.stream().distinct().toList();
 	}
 
 	private static String blankToNull(String value) {
