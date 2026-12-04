@@ -1,5 +1,6 @@
 package com.bombom.ai;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.JacksonException;
@@ -40,6 +42,7 @@ public class CloudflareImageClient implements ImageAiClient {
 
 	private final AiProperties.Cloudflare properties;
 	private final RestClient restClient;
+	private final URI requestUri;
 	private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
 	public CloudflareImageClient(AiProperties aiProperties) {
@@ -48,9 +51,20 @@ public class CloudflareImageClient implements ImageAiClient {
 		factory.setConnectTimeout(properties.timeout());
 		factory.setReadTimeout(properties.timeout());
 		this.restClient = RestClient.builder()
-			.baseUrl(properties.baseUrl())
 			.requestFactory(factory)
 			.build();
+		this.requestUri = buildRequestUri(properties.baseUrl(), properties.accountId(), properties.model());
+	}
+
+	/**
+	 * 모델 이름(@cf/black-forest-labs/flux-2-klein-4b)의 '/'는 경로 구분자로 그대로 둬야 한다.
+	 * URI 템플릿 변수로 넣으면 '%2F'로 인코딩되어 Cloudflare가 400 "No route for that URI"를 준다 (#40).
+	 */
+	static URI buildRequestUri(String baseUrl, String accountId, String model) {
+		return new DefaultUriBuilderFactory(baseUrl).builder()
+			.path("/accounts/{accountId}/ai/run/")
+			.path(model)
+			.build(accountId);
 	}
 
 	@Override
@@ -77,7 +91,7 @@ public class CloudflareImageClient implements ImageAiClient {
 		for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 			try {
 				ResponseEntity<byte[]> response = restClient.post()
-					.uri("/accounts/{accountId}/ai/run/{model}", properties.accountId(), properties.model())
+					.uri(requestUri)
 					.header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.apiToken())
 					.contentType(MediaType.MULTIPART_FORM_DATA)
 					.body(form)

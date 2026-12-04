@@ -14,6 +14,13 @@ import org.junit.jupiter.api.Test;
 class CloudflareImageClientTest {
 
 	@Test
+	void 요청_주소의_모델_이름은_슬래시를_그대로_둔다() {
+		assertThat(CloudflareImageClient.buildRequestUri("https://api.cloudflare.com/client/v4", "acc123",
+			"@cf/black-forest-labs/flux-2-klein-4b").toString())
+			.isEqualTo("https://api.cloudflare.com/client/v4/accounts/acc123/ai/run/@cf/black-forest-labs/flux-2-klein-4b");
+	}
+
+	@Test
 	void 큰_업로드_사진과_768_장면_그림을_512_미만_JPEG로_줄인다() throws IOException {
 		List<byte[]> prepared = CloudflareImageClient.prepareReferences(
 			List.of(SceneTestImages.png(768, 768), SceneTestImages.png(4000, 3000)));
