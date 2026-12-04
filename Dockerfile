@@ -26,11 +26,13 @@ ENV SPRING_PROFILES_ACTIVE=prod \
 
 # CDS 학습 실행: 스프링 설정까지만 띄웠다가 바로 끝내고, 그동안 읽은 클래스를 app.jsa 로 저장한다.
 # 빌드 중에는 DB가 없으므로 DB에 연결하는 Flyway·스키마 검사를 끄고 가짜 주소를 준다 (연결은 하지 않음).
+# DB에 묻지 않으면 Hibernate가 DB 종류를 알 수 없으므로 PostgreSQL dialect를 직접 알려 준다 (#64).
 RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh \
     -Dspring.datasource.url=jdbc:postgresql://127.0.0.1:1/cds \
     -Dspring.datasource.username=cds -Dspring.datasource.password=cds \
     -Dspring.flyway.enabled=false -Dspring.jpa.hibernate.ddl-auto=none \
     -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
+    -Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect \
     -jar app.jar
 
 EXPOSE 8080
