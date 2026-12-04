@@ -1,5 +1,6 @@
 package com.bombom.ai;
 
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
@@ -14,6 +15,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.JacksonException;
@@ -32,6 +34,9 @@ public class CloudflareImageClient implements ImageAiClient {
 
 	private static final int MAX_ATTEMPTS = 2;
 	private static final int MAX_REFERENCES = 4;
+	/** 참고 이미지 긴 변의 최대 길이. 모델 제한(512x512 미만)보다 조금 작게 둔다 */
+	static final int REFERENCE_MAX_SIDE = 500;
+	private static final int MAX_LOGGED_BODY = 300;
 
 	private final AiProperties.Cloudflare properties;
 	private final RestClient restClient;
@@ -57,7 +62,7 @@ public class CloudflareImageClient implements ImageAiClient {
 		form.add("prompt", prompt);
 		form.add("width", String.valueOf(properties.width()));
 		form.add("height", String.valueOf(properties.height()));
-		List<byte[]> references = referenceImages.stream().limit(MAX_REFERENCES).toList();
+		List<byte[]> references = prepareReferences(referenceImages);
 		for (int i = 0; i < references.size(); i++) {
 			String name = "input_image_" + i;
 			form.add(name, new ByteArrayResource(references.get(i)) {
@@ -79,12 +84,45 @@ public class CloudflareImageClient implements ImageAiClient {
 					.retrieve()
 					.toEntity(byte[].class);
 				return extractImage(response);
+			} catch (RestClientResponseException e) {
+				last = e;
+				// Cloudflare 오류 본문에는 오류 코드·설명만 들어 있다 (프롬프트·사진은 없음)
+				log.warn("Cloudflare 그림 생성 실패 ({}/{}): status={}, body={}", attempt, MAX_ATTEMPTS,
+					e.getStatusCode().value(), abbreviate(e.getResponseBodyAsString()));
 			} catch (RestClientException | AiCallException e) {
 				last = e;
 				log.warn("Cloudflare 그림 생성 실패 ({}/{}): {}", attempt, MAX_ATTEMPTS, e.getClass().getSimpleName());
 			}
 		}
 		throw new AiCallException("Cloudflare 그림 생성이 재시도 후에도 실패했습니다.", last);
+	}
+
+	/**
+	 * FLUX.2 klein 은 입력 이미지가 512x512보다 작아야 한다. 업로드 사진은 원본 크기·형식(jpg·png)으로
+	 * 저장돼 있으므로, 긴 변을 {@link #REFERENCE_MAX_SIDE} 이하로 줄이고 JPEG로 바꿔서 보낸다.
+	 * 읽을 수 없는 그림은 참고 이미지에서 빼고 나머지로 생성한다.
+	 */
+	static List<byte[]> prepareReferences(List<byte[]> referenceImages) {
+		List<byte[]> prepared = new ArrayList<>();
+		for (byte[] image : referenceImages) {
+			if (prepared.size() == MAX_REFERENCES) {
+				break;
+			}
+			try {
+				prepared.add(JpegConverter.toJpeg(image, REFERENCE_MAX_SIDE));
+			} catch (AiCallException e) {
+				log.warn("참고 이미지를 읽지 못해 빼고 생성합니다: {}", e.getMessage());
+			}
+		}
+		return prepared;
+	}
+
+	private static String abbreviate(String body) {
+		if (body == null) {
+			return "";
+		}
+		String oneLine = body.replaceAll("\\s+", " ").trim();
+		return oneLine.length() <= MAX_LOGGED_BODY ? oneLine : oneLine.substring(0, MAX_LOGGED_BODY) + "…";
 	}
 
 	private byte[] extractImage(ResponseEntity<byte[]> response) {
