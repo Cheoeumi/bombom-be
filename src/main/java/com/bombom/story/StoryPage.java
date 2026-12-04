@@ -1,6 +1,8 @@
 // TEMP: 팀원 이슈 #8 담당. 해당 PR 머지 후 정리
 package com.bombom.story;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,9 +18,12 @@ import lombok.NoArgsConstructor;
 /**
  * 이야기의 쪽 (DB.md 3-5). 장면 그림은 images 를 image_id 로만 가리킨다 (바이트를 함께 읽지 않음).
  * 본문이 로그에 찍히지 않도록 toString 을 만들지 않는다.
+ * @DynamicUpdate: 바뀐 컬럼만 UPDATE 한다. 문장 고치기(text·edited)·번호 당기기(page_no)가
+ * 비동기 그림 작업이 그사이 커밋한 image_id·image_status 를 읽어 둔 옛 값으로 덮어쓰지 않게 한다 (#12).
  */
 @Getter
 @Entity
+@DynamicUpdate
 @Table(name = "story_pages")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class StoryPage {
@@ -75,5 +80,16 @@ public class StoryPage {
 
 	public int getPageNoValue() {
 		return pageNo;
+	}
+
+	/** 문장 고치기 (#12, F-04). 본문만 바꾸고 장면 그림·한마디·유형·장면 종류는 그대로 둔다 */
+	public void editText(String text) {
+		this.text = text;
+		this.edited = true;
+	}
+
+	/** 쪽 빼기 후 번호 당기기 (#12, F-04) */
+	public void changePageNo(int pageNo) {
+		this.pageNo = (short)pageNo;
 	}
 }
