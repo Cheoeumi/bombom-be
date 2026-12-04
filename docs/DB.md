@@ -201,7 +201,7 @@ erDiagram
 | visited_on | DATE | N | | 다녀온 날 (기본 오늘) |
 | feeling | VARCHAR(20) | N | | `CALM`, `A_LITTLE_HARD`, `VERY_HARD` |
 | went_well | VARCHAR(200) | Y | | 잘한 점 |
-| hard_points | VARCHAR(200) | Y | | 힘들었던 점 |
+| hard_points | VARCHAR(200) | Y | | 다음에 더 알려 줄 것 |
 | created_at | TIMESTAMPTZ | N | | |
 
 - 인덱스: `story_id`
