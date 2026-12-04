@@ -1,7 +1,9 @@
 # 장면 그림 프롬프트 (스펙 6-2). {{...}} 자리는 서버가 채운다. 줄 단위로 쓰며, 빈 값인 줄은 빼고 보낸다.
-soft hand-drawn children's picture book illustration, crayon texture, gentle pastel colors, simple composition, calm and friendly mood, no text, no scary elements
-{{character}}, calm and relaxed expression
-{{companion}}
+# 장면 설명을 맨 앞에 두어 그 쪽 문장 내용이 그림에 가장 크게 반영되게 한다.
 {{scene}}
+The child: {{character}}, calm and relaxed expression.
+{{companion}}
 {{placeReference}}
 {{consistency}}
+soft hand-drawn children's picture book illustration, crayon texture, gentle pastel colors, simple composition, calm and friendly mood, no scary elements
+wordless illustration: no speech bubbles, no thought bubbles, no captions, no letters, no text anywhere in the picture

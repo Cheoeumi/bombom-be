@@ -1,0 +1,2 @@
+# 장면 설명(sceneDesc)에 동행자가 나올 때만 붙이는 문장 (스펙 6-2 [동행자]). 같은 사람이 두 번 그려지지 않게 "한 명만"을 적는다.
+The {{role}}: {{companionDesc}}. Draw exactly one {{role}} in the picture.

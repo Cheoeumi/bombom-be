@@ -8,7 +8,7 @@
 [이번 방문]
 - 가는 곳: {{placeLabel}}
 - 장소 이름: {{placeName}}
-- 함께 가는 사람: {{companionLabel}}
+- 함께 가는 사람: {{companionLabel}} (sceneDesc 에서는 "the {{companionRole}}")
 - 어떤 일로 가나요 (이 내용을 중심 장면으로 넣는다): {{reason}}
 - 장소에 대해 아는 것: {{placeNotes}}
 
