@@ -15,7 +15,7 @@
 | 구분 | 선택 | 배포·제공 | 요금제 |
 |---|---|---|---|
 | 프런트엔드 | React (Vite) | **Vercel** — 화면 공개 | Hobby |
-| 서버 | Spring Boot 3 + Spring Data JPA | **Render** — API 서버 실행 (Docker) | Free |
+| 서버 | Spring Boot 4 + Spring Data JPA | **Render** — API 서버 실행 (Docker) | Free |
 | DB | PostgreSQL | **Neon** — 데이터 저장 | Free |
 | 문장 생성 AI | Groq API (텍스트) | 외부 API | Free |
 | 장면 그림 AI | Cloudflare Workers AI — FLUX.2 klein 4B (참고 이미지 최대 4장 입력) | 외부 API (REST) | Free (하루 10,000 뉴런) |
@@ -263,15 +263,17 @@
 
 완료 조건은 배포 URL에서 직접 확인하고 체크한다. 체크한 항목은 시연 영상에서 그대로 보여 준다.
 
+> 지금 `[x]`는 배포 URL에서 확인한 기록(작업 기록·PR 본문)이 남아 있는 항목만이다. 테스트로만 확인했거나 기록이 없는 항목은 비워 두고, 시연 시나리오(7장)대로 확인하면서 채운다.
+
 ### F-01 회원가입·로그인·로그아웃 (Must) — S1
 
 - 입력: 이메일, 비밀번호(8자 이상)
 - 동작: 가입 시 비밀번호를 BCrypt 해시로 저장. 로그인 성공 시 세션 발급 후 S2로 이동 (아이 프로필이 없어도 S2). 로그아웃 시 세션 만료 후 S1로 이동
 
 - [ ] 이미 가입된 이메일이면 "이미 사용 중인 이메일이에요" 표시
-- [ ] 비밀번호가 틀리면 로그인되지 않고 오류 문구 표시
+- [x] 비밀번호가 틀리면 로그인되지 않고 오류 문구 표시
 - [ ] DB에 비밀번호 원문이 저장되지 않음
-- [ ] 로그인하지 않고 `/api/home`을 호출하면 401
+- [x] 로그인하지 않고 `/api/home`을 호출하면 401
 - [ ] 로그아웃 후 뒤로 가기를 해도 홈 데이터가 보이지 않음
 
 ### F-02 아이 프로필 (Must) — S3
@@ -449,10 +451,10 @@ and rosy cheeks, few details, simple background, crayon texture, calm and friend
 
 ### 배포 체크리스트
 
-- [ ] Neon에 DB 생성, Render 환경 변수에 접속 정보 등록
-- [ ] Render에 Spring Boot 서버 배포, 헬스 체크 응답 확인
-- [ ] Vercel `rewrites`로 `/api/*` → Render 연결, 프런트에서 로그인까지 성공
-- [ ] Groq·Cloudflare 키는 Render 환경 변수로만 설정
+- [x] Neon에 DB 생성, Render 환경 변수에 접속 정보 등록
+- [x] Render에 Spring Boot 서버 배포, 헬스 체크 응답 확인
+- [x] Vercel `rewrites`로 `/api/*` → Render 연결, 프런트에서 로그인까지 성공
+- [x] Groq·Cloudflare 키는 Render 환경 변수로만 설정
 - [ ] 업로드 사진과 장면 그림이 서버 재시작 후에도 보임 (DB 저장 확인)
 - [ ] 평가용 테스트 계정 생성, 샘플 아이 프로필과 그림까지 완성된 이야기 1개 미리 등록
 - [ ] PC 웹 브라우저(Chrome)에서 S1~S6 전체 흐름 동작
@@ -506,3 +508,4 @@ and rosy cheeks, few details, simple background, crayon texture, calm and friend
 | 2026-12-04 | F-01 | 회원가입(`POST /api/auth/signup`, S1 가입 모드)은 MVP 시연에서 미룸. 관리자 계정(배포는 환경 변수)으로만 로그인하고, S1의 회원가입 버튼은 숨김 | 이야기 생성·기록 흐름을 먼저 완성하기로 함. 회원가입은 남은 한계로 기록 |
 | 2026-12-04 | F-03·F-04 | 그림 실패 시 장면 종류별 기본 그림 대신 기본 일러스트 1장(`drawing.jpg`)을 보여 줌. 그리는 중에는 붓을 흔드는 처음이와 "그림을 그리는 중이에요" 표시. 문장 생성 2번 실패 체크 항목을 #487 결정(저장하지 않고 502)에 맞춤 | CLAUDE.md 6장 기본 일러스트 규칙(1장)과 맞추고, 구현된 화면 문구로 정리 |
 | 2026-12-04 | 0장 | 콜드 스타트 대응: 10분마다 헬스 체크를 부르는 GitHub Actions 추가, Docker 실행 단계에서 jar 풀기·CDS(시작 클래스 캐시)·`TieredStopAtLevel=1` 적용 | 무료 서버(CPU 0.15)가 깨어날 때 105~115초가 걸리고, 켜지다 멈춘 적도 있음 |
+| 2026-12-04 | 0장·5장 | 서버를 Spring Boot 4로 표기(실제 4.2.0). 5장·7장 완료 조건은 배포 URL 확인 기록이 있는 항목만 체크 | 문서와 실제 버전이 달랐고, 완료 조건이 모두 비어 있어 확인한 것과 안 한 것을 구분할 수 없었음 |
