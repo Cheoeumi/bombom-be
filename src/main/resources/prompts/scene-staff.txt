@@ -1,0 +1,3 @@
+# 직원이 일하는 장면(치료·머리 자르기·계산)에 붙이는 문장 (스펙 6-2 [직원], #53).
+# 이 장면에서는 보호자를 그리지 않는다. 어른이 둘이면 그림 AI가 보호자에게 가위·기구를 쥐여 주는 일이 생기기 때문이다.
+The {{staff}}: {{staffDesc}}. The {{staff}} is the only adult in the picture and is the one doing the work; no mother, no father and no other parent in this picture.
