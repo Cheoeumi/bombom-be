@@ -106,18 +106,19 @@ public class SceneImageService {
 
 	/** 한 쪽 그림을 만들어 저장한다. 성공하면 JPEG 바이트, 실패하면 null */
 	private byte[] generatePage(SceneJob job, ScenePage page, byte[] firstPageJpeg) {
-		// 1쪽 그림은 동행자가 나오는 쪽에만 참고로 넣는다. 동행자가 없는 장면(예: 진료 의자)에 넣으면
+		// 1쪽 그림은 동행자를 그리는 쪽에만 참고로 넣는다. 동행자가 없는 장면(예: 진료 의자)에 넣으면
 		// 1쪽의 엄마·아빠 얼굴이 치과 의사·미용사 같은 다른 어른에게 옮겨 가 "엄마가 둘"처럼 보인다 (#43).
+		// 직원이 일하는 장면은 동행자를 그리지 않으므로 넣지 않는다 (#53).
 		boolean useFirstPage = firstPageJpeg != null
-			&& ScenePromptBuilder.companionInScene(job.companion(), page.sceneDesc());
+			&& ScenePromptBuilder.drawsCompanion(job.companion(), job.placeType(), page.sceneType(), page.sceneDesc());
 		List<byte[]> references = new ArrayList<>();
 		if (useFirstPage) {
 			references.add(firstPageJpeg);
 		}
 		job.uploads().stream().limit(MAX_REFERENCES - references.size()).forEach(references::add);
 
-		String prompt = scenePromptBuilder.build(job.characterDesc(), job.companion(),
-			page.sceneDesc(), !job.uploads().isEmpty(), useFirstPage);
+		String prompt = scenePromptBuilder.build(job.characterDesc(), job.companion(), job.placeType(),
+			page.sceneType(), page.sceneDesc(), !job.uploads().isEmpty(), useFirstPage);
 		if (aiProperties.logRaw()) {
 			log.info("[AI 원문] 장면 그림 프롬프트 storyId={}, pageId={}\n{}", job.storyId(), page.pageId(), prompt);
 		}
@@ -151,20 +152,21 @@ public class SceneImageService {
 		}
 		List<ScenePage> pages = storyPageRepository.findByStoryIdOrderByPageNoAsc(storyId).stream()
 			.filter(page -> page.getImageStatus() == ImageStatus.PENDING)
-			.map(page -> new ScenePage(page.getId(), page.getSceneDesc()))
+			.map(page -> new ScenePage(page.getId(), page.getSceneType(), page.getSceneDesc()))
 			.toList();
 		List<byte[]> uploads = story.getUploadImageIds().isEmpty() ? List.of()
 			: imageRepository.findAllById(story.getUploadImageIds()).stream()
 				.filter(image -> image.getKind() == ImageKind.UPLOAD && image.isOwnedBy(child.getUserId()))
 				.map(Image::getData)
 				.toList();
-		return new SceneJob(storyId, child.getUserId(), child.getCharacterDesc(), story.getCompanion(), pages, uploads);
+		return new SceneJob(storyId, child.getUserId(), child.getCharacterDesc(), story.getCompanion(),
+			story.getPlaceType(), pages, uploads);
 	}
 
-	private record SceneJob(Long storyId, Long userId, String characterDesc, Companion companion,
+	private record SceneJob(Long storyId, Long userId, String characterDesc, Companion companion, PlaceType placeType,
 		List<ScenePage> pages, List<byte[]> uploads) {
 	}
 
-	private record ScenePage(Long pageId, String sceneDesc) {
+	private record ScenePage(Long pageId, SceneType sceneType, String sceneDesc) {
 	}
 }

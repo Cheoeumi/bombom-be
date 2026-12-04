@@ -126,6 +126,33 @@ class SceneImageServiceTest {
 	}
 
 	@Test
+	void 직원이_일하는_장면은_동행자를_빼고_1쪽_그림도_참고하지_않는다() throws Exception {
+		Fixture fixture = newStory(false);
+		Long storyId = fixture.storyId();
+		storyPageRepository.save(new StoryPage(storyId, 4, "4쪽 문장", SentenceType.DESCRIPTIVE, "한마디",
+			SceneType.CHAIR, "the dentist checks the child's teeth while the mother waits nearby"));
+		when(imageAiClient.generate(anyString(), anyList())).thenReturn(SceneTestImages.png(64, 64));
+
+		sceneImageService.generateAll(storyId).get(10, TimeUnit.SECONDS);
+
+		ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
+		@SuppressWarnings("unchecked")
+		ArgumentCaptor<List<byte[]>> refs = ArgumentCaptor.forClass(List.class);
+		verify(imageAiClient, times(4)).generate(prompts.capture(), refs.capture());
+		int chair = 0;
+		for (int i = 0; i < 4; i++) {
+			if (prompts.getAllValues().get(i).contains("checks the child's teeth")) {
+				chair = i;
+			}
+		}
+		String prompt = prompts.getAllValues().get(chair);
+		// 치과 진료 의자 장면: 엄마를 지우고 치과 의사만 그린다. 1쪽 그림(엄마 얼굴)도 넣지 않는다
+		assertThat(prompt).contains("The dentist: a male dentist").doesNotContain("mother waits")
+			.doesNotContain("The mother:").doesNotContain("first reference image");
+		assertThat(refs.getAllValues().get(chair)).isEmpty();
+	}
+
+	@Test
 	void 한_쪽이_실패하면_그_쪽만_FAILED이고_나머지는_계속_만든다() throws Exception {
 		Fixture fixture = newStory(false);
 		when(imageAiClient.generate(anyString(), anyList())).thenReturn(SceneTestImages.png(64, 64));
