@@ -51,6 +51,10 @@ public class ScenePromptBuilder {
 	/** "the father and the child" 의 앞부분 */
 	private static final String COMPANION_SUBJECT = "\\b(the|his|her|a)\\s+(%s)s?\\s+and\\s+";
 
+	/** "the father stands behind the chair while ..." 처럼 동행자가 앞에 나오는 절 (뒤쪽 절은 남긴다) */
+	private static final String COMPANION_LEADING =
+		"^(the|his|her|a)?\\s*(%s)s?\\b[^,;.]*?(,|\\bwhile\\b|\\bas\\b|\\bwhen\\b)\\s*";
+
 	private final String template = PromptTemplates.load("scene-prompt.txt");
 	private final String companionTemplate = PromptTemplates.load("scene-companion.txt");
 	private final String placeReference = PromptTemplates.load("scene-place-reference.txt");
@@ -105,8 +109,9 @@ public class ScenePromptBuilder {
 	}
 
 	/**
-	 * 장면 설명에서 동행자가 나오는 부분을 지운다. "while the father ..." 같은 절을 먼저 지우고,
-	 * 그래도 동행자가 남은 문장은 통째로 뺀다. 모두 빠지면 "the child" 만 남긴다.
+	 * 장면 설명에서 동행자가 나오는 부분을 지운다. "the father and the child", "while the father ...",
+	 * "the father ... while ..." 의 동행자 부분을 지우고, 그래도 동행자가 남은 문장은 통째로 뺀다.
+	 * 모두 빠지면 "the child" 만 남긴다.
 	 */
 	static String withoutCompanion(Companion companion, String sceneDesc) {
 		if (!companionInScene(companion, sceneDesc)) {
@@ -115,9 +120,12 @@ public class ScenePromptBuilder {
 		String words = COMPANION_ALTERNATIVES.get(companion);
 		Pattern clause = Pattern.compile(COMPANION_CLAUSE.formatted(words), Pattern.CASE_INSENSITIVE);
 		Pattern subject = Pattern.compile(COMPANION_SUBJECT.formatted(words), Pattern.CASE_INSENSITIVE);
+		Pattern leading = Pattern.compile(COMPANION_LEADING.formatted(words), Pattern.CASE_INSENSITIVE);
 		String kept = Arrays.stream(sceneDesc.split("(?<=[.;!])\\s+"))
-			.map(sentence -> subject.matcher(clause.matcher(sentence).replaceAll("")).replaceAll(""))
-			.map(String::strip)
+			.map(sentence -> subject.matcher(sentence.strip()).replaceAll(""))
+			.map(sentence -> clause.matcher(sentence).replaceAll(""))
+			.map(sentence -> leading.matcher(sentence).replaceFirst(""))
+			.map(sentence -> sentence.replaceAll("[\\s,;]+$", "").strip())
 			.filter(sentence -> !sentence.isEmpty() && !companionInScene(companion, sentence))
 			.collect(Collectors.joining(" "));
 		return kept.isEmpty() ? "the child" : kept;
