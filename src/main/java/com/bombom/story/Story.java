@@ -1,4 +1,3 @@
-// TEMP: 팀원 이슈 #8 담당. 해당 PR 머지 후 정리
 package com.bombom.story;
 
 import java.time.Instant;
@@ -90,5 +89,10 @@ public class Story {
 		this.placeNotes = placeNotes;
 		this.uploadImageIds = new ArrayList<>(uploadImageIds);
 		this.textStatus = textStatus;
+	}
+
+	/** 다녀온 뒤 기록을 남김 (#13, F-05). 홈 카드가 '다녀왔어요'로 바뀐다 */
+	public void markVisited() {
+		this.visitStatus = VisitStatus.VISITED;
 	}
 }
