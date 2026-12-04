@@ -19,7 +19,7 @@ public record VisitCreateRequest(
 	@Size(max = 200, message = "잘한 점은 200자 이내로 입력해 주세요.")
 	String wentWell,
 
-	@Size(max = 200, message = "힘들었던 점은 200자 이내로 입력해 주세요.")
+	@Size(max = 200, message = "다음에 더 알려 줄 것은 200자 이내로 입력해 주세요.")
 	String hardPoints
 ) {
 
