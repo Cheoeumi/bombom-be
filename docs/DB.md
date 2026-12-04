@@ -135,6 +135,7 @@ erDiagram
 | updated_at | TIMESTAMPTZ | N | | 프로필 수정 시각 |
 
 - 인덱스: `user_id`
+- 상태: **구현됨** (`V3__create_children.sql`)
 
 ### 3-3. images — 업로드 사진·장면 그림 (F-03, F-04, F-06)
 
@@ -149,6 +150,7 @@ erDiagram
 
 - 인덱스: `user_id`
 - 조회 API `GET /api/images/{imageId}`가 이 테이블을 읽는다. 목록 조회에서 `data`를 함께 읽지 않도록 주의 (용량)
+- 상태: **구현됨** (`V2__create_images.sql`)
 
 ### 3-4. stories — 이야기 (F-03, F-05, F-06)
 
@@ -233,8 +235,8 @@ erDiagram
 | 테이블 | 마이그레이션 | 담당 이슈 | 상태 |
 |---|---|---|---|
 | users | `V1__create_users.sql` | #2 | 완료 |
-| children | `V{n}__create_children.sql` | #6 | 예정 |
-| images | `V{n}__create_images.sql` | #7 | 예정 |
+| children | `V3__create_children.sql` | #6 | 완료 |
+| images | `V2__create_images.sql` | #7 | 완료 |
 | stories, story_pages | `V{n}__create_stories.sql` | #8 | 예정 |
 | visits | `V{n}__create_visits.sql` | #13 | 예정 |
 

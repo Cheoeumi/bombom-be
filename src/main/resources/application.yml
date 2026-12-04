@@ -21,6 +21,13 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # 업로드 사진은 1MB(1,048,576 바이트) 이하 (ImageService 에서 정확히 검사).
+  # 한도는 조금 넉넉히 두고, 넘으면 MaxUploadSizeExceededException → 400 IMAGE_INVALID
+  servlet:
+    multipart:
+      max-file-size: 1100KB
+      max-request-size: 1200KB
+
 server:
   # Render는 PORT 환경 변수로 포트를 알려 준다
   port: ${PORT:${SERVER_PORT:8080}}
