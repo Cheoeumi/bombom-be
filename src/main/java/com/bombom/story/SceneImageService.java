@@ -67,6 +67,10 @@ public class SceneImageService {
 		this.executor = executor;
 	}
 
+	/**
+	 * 이야기 커밋 직후 호출된다. 준비 작업(조회)까지 모두 전용 스레드 풀에서 하므로
+	 * 요청 스레드는 바로 응답하고, 그림 쪽 오류가 이야기 생성 응답에 영향을 주지 않는다.
+	 */
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 	public void onStoryCreated(StoryCreatedEvent event) {
 		generateAll(event.storyId());
@@ -74,11 +78,20 @@ public class SceneImageService {
 
 	/** 이야기의 모든 쪽 그림 생성을 시작한다. 모든 쪽이 끝나면 완료되는 future (테스트에서 기다릴 때 사용) */
 	public CompletableFuture<Void> generateAll(Long storyId) {
-		SceneJob job = transactionTemplate.execute(status -> loadJob(storyId));
+		return CompletableFuture
+			.supplyAsync(() -> transactionTemplate.execute(status -> loadJob(storyId)), executor)
+			.thenCompose(this::generatePages)
+			.exceptionally(error -> {
+				log.warn("장면 그림 생성 준비 실패: storyId={}, reason={}", storyId, error.getClass().getSimpleName());
+				return null;
+			});
+	}
+
+	private CompletableFuture<Void> generatePages(SceneJob job) {
 		if (job == null || job.pages().isEmpty()) {
 			return CompletableFuture.completedFuture(null);
 		}
-		log.info("장면 그림 생성 시작: storyId={}, pages={}, uploads={}", storyId, job.pages().size(),
+		log.info("장면 그림 생성 시작: storyId={}, pages={}, uploads={}", job.storyId(), job.pages().size(),
 			job.uploads().size());
 
 		ScenePage first = job.pages().get(0);
@@ -88,7 +101,7 @@ public class SceneImageService {
 			.thenCompose(firstJpeg -> CompletableFuture.allOf(rest.stream()
 				.map(page -> CompletableFuture.runAsync(() -> generatePage(job, page, firstJpeg), executor))
 				.toArray(CompletableFuture[]::new)))
-			.whenComplete((ignored, error) -> log.info("장면 그림 생성 끝: storyId={}", storyId));
+			.whenComplete((ignored, error) -> log.info("장면 그림 생성 끝: storyId={}", job.storyId()));
 	}
 
 	/** 한 쪽 그림을 만들어 저장한다. 성공하면 JPEG 바이트, 실패하면 null */
