@@ -1,0 +1,2 @@
+# 장소 사진을 올렸을 때 붙이는 문장 (스펙 6-2 [장소 참고])
+match the colors, furniture layout and atmosphere of the reference place photos, do not draw any real people from the photos

@@ -237,8 +237,8 @@ erDiagram
 | users | `V1__create_users.sql` | #2 | 완료 |
 | children | `V3__create_children.sql` | #6 | 완료 |
 | images | `V2__create_images.sql` | #7 | 완료 |
-| stories, story_pages | `V{n}__create_stories.sql` | #8 | 예정 |
-| visits | `V{n}__create_visits.sql` | #13 | 예정 |
+| stories, story_pages | `V4__create_stories.sql` | #8 | 완료 |
+| visits | `V5__create_visits.sql` | #13 | 완료 |
 
 - 번호 `{n}`은 만들 때 최신 `develop`을 받아 다음 번호로 정한다. 두 사람이 같은 번호를 쓰지 않도록 PR 전에 다시 확인한다
 - 외래 키가 있으므로 `children`·`images` → `stories`·`story_pages` → `visits` 순서로 머지되어야 한다

@@ -1,4 +1,3 @@
-// TEMP: 팀원 이슈 #8 담당. 해당 PR 머지 후 정리
 package com.bombom.story;
 
 import java.util.Collection;
@@ -6,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -27,6 +27,15 @@ public interface StoryPageRepository extends JpaRepository<StoryPage, Long> {
 
 	/** 이야기의 쪽을 쪽 번호 오름차순으로. images 는 조인하지 않는다 (image_id 만 읽음) */
 	List<StoryPage> findByStoryIdOrderByPageNoAsc(Long storyId);
+
+	/**
+	 * 서버가 다시 시작될 때 생성 중이던(PENDING) 그림을 실패로 바꾼다 (#10).
+	 * 그림 작업은 메모리에서만 돌기 때문에 재시작 후에는 이어서 끝낼 수 없다.
+	 */
+	@Modifying
+	@Query("update StoryPage p set p.imageStatus = com.bombom.story.ImageStatus.FAILED"
+		+ " where p.imageStatus = com.bombom.story.ImageStatus.PENDING")
+	int failAllPendingImages();
 
 	/** 문장 고치기 (#12) */
 	Optional<StoryPage> findByStoryIdAndPageNo(Long storyId, Short pageNo);
