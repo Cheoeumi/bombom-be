@@ -29,8 +29,8 @@ public record ChildRequest(
 	@Size(max = 50, message = "좋아하는 것은 50자 이내로 입력해 주세요.")
 	String likes,
 
-	@NotEmpty(message = "힘들어하는 것을 1개 이상 골라 주세요.")
-	List<@NotNull(message = "힘들어하는 것을 다시 골라 주세요.") Fear> fears
+	@NotEmpty(message = "미리 알려 줄 것을 1개 이상 골라 주세요.")
+	List<@NotNull(message = "미리 알려 줄 것을 다시 골라 주세요.") Fear> fears
 ) {
 
 	/**

@@ -37,7 +37,7 @@ public class StoryRuleChecker {
 	private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.?!])\\s+");
 
 	/**
-	 * 장소별로, 힘들어하는 것을 미리 보여 줄 장면 (스펙 6-1 매핑 + PRD 5장 '주로 걱정되는 점').
+	 * 장소별로, 미리 알려 줄 것을 미리 보여 줄 장면 (스펙 6-1 매핑 + PRD 5장 '주로 걱정되는 점').
 	 * 여기 없는 조합(예: 마트 + SMELL)은 그 장소와 관련 없는 것으로 보고 점검하지 않는다.
 	 */
 	static final Map<PlaceType, Map<Fear, Set<SceneType>>> FEAR_SCENES = new EnumMap<>(Map.of(
@@ -146,7 +146,7 @@ public class StoryRuleChecker {
 			boolean covered = required.stream().anyMatch(scene -> scenes.contains(scene.name()));
 			if (!covered) {
 				violations.add(RuleViolation.story(Rule.FEAR_SCENE,
-					"힘들어하는 것 %s를 보여 줄 장면(%s)이 없습니다.".formatted(fear, required)));
+					"미리 알려 줄 것 %s를 보여 줄 장면(%s)이 없습니다.".formatted(fear, required)));
 			}
 		}
 	}

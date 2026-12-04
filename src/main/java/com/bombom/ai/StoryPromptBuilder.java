@@ -34,7 +34,7 @@ public class StoryPromptBuilder {
 		PlaceType.MART, "입구 도착(ARRIVE) → 카트 고르기(CART) → 물건 고르기(PICK, CROWD)"
 			+ " → 계산대 줄 서기(LINE_UP) → 계산(PAY) → 나가기(FINISH)"));
 
-	/** 힘들어하는 것 라벨 (스펙 3장 fears) */
+	/** 미리 알려 줄 것 라벨 (스펙 3장 fears) */
 	static final Map<Fear, String> FEAR_LABELS = new EnumMap<>(Map.of(
 		Fear.SOUND, "큰 소리",
 		Fear.WAITING, "기다리기",
