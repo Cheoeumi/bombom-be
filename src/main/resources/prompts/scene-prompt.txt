@@ -5,5 +5,5 @@ The child: {{character}}, calm and relaxed expression.
 {{companion}}
 {{placeReference}}
 {{consistency}}
-soft hand-drawn children's picture book illustration, crayon texture, gentle pastel colors, simple composition, calm and friendly mood, no scary elements
+flat 2D cartoon illustration in a simple children's picture book style, not a photo, thick clean dark outlines, flat soft colors with very little shading, simple round faces with dot eyes and rosy cheeks, few details, simple background, crayon texture, calm and friendly mood, no scary elements
 wordless illustration: no speech bubbles, no thought bubbles, no captions, no letters, no text anywhere in the picture

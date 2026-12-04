@@ -129,7 +129,7 @@ erDiagram
 | age | SMALLINT | N | | 1~18, `CHECK (age BETWEEN 1 AND 18)` |
 | gender | VARCHAR(10) | N | | `BOY`, `GIRL` (캐릭터 모습에만 사용) |
 | likes | VARCHAR(50) | Y | | 좋아하는 것 (견디는 방법으로 사용) |
-| fears | JSONB | N | | 힘들어하는 것 코드 배열, 1개 이상 (예: `["SOUND","WAITING"]`) |
+| fears | JSONB | N | | 미리 알려 줄 것 코드 배열, 1개 이상 (예: `["SOUND","WAITING"]`) |
 | character_desc | TEXT | N | | 서버가 만든 영어 캐릭터 설명 (모든 장면 그림에 사용) |
 | created_at | TIMESTAMPTZ | N | | |
 | updated_at | TIMESTAMPTZ | N | | 프로필 수정 시각 |
@@ -201,7 +201,7 @@ erDiagram
 | visited_on | DATE | N | | 다녀온 날 (기본 오늘) |
 | feeling | VARCHAR(20) | N | | `CALM`, `A_LITTLE_HARD`, `VERY_HARD` |
 | went_well | VARCHAR(200) | Y | | 잘한 점 |
-| hard_points | VARCHAR(200) | Y | | 힘들었던 점 |
+| hard_points | VARCHAR(200) | Y | | 다음에 더 알려 줄 것 |
 | created_at | TIMESTAMPTZ | N | | |
 
 - 인덱스: `story_id`

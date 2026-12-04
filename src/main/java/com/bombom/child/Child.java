@@ -56,7 +56,7 @@ public class Child {
 	@Column(length = 50)
 	private String likes;
 
-	/** 힘들어하는 것 코드 배열 (jsonb) */
+	/** 미리 알려 줄 것 코드 배열 (jsonb) */
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(nullable = false)
 	private List<Fear> fears = new ArrayList<>();

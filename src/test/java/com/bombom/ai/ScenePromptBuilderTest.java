@@ -19,7 +19,7 @@ class ScenePromptBuilderTest {
 		assertThat(prompt.lines().findFirst()).hasValue("the child sitting on a dental chair");
 		assertThat(prompt)
 			.contains("The child: " + CHARACTER + ", calm and relaxed expression.")
-			.contains("soft hand-drawn children's picture book illustration")
+			.contains("flat 2D cartoon illustration in a simple children's picture book style")
 			.contains("no speech bubbles")
 			.doesNotContain("reference place photos")
 			.doesNotContain("first reference image")
@@ -42,7 +42,8 @@ class ScenePromptBuilderTest {
 
 		assertThat(prompt)
 			.contains("The mother: a Korean mother with long brown hair, orange top.")
-			.contains("Draw exactly one mother in the picture.");
+			.contains("Draw exactly one mother in the picture.")
+			.contains("The mother is the child's parent, not a staff member");
 	}
 
 	@Test
