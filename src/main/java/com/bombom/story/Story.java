@@ -90,4 +90,9 @@ public class Story {
 		this.uploadImageIds = new ArrayList<>(uploadImageIds);
 		this.textStatus = textStatus;
 	}
+
+	/** 다녀온 뒤 기록을 남김 (#13, F-05). 홈 카드가 '다녀왔어요'로 바뀐다 */
+	public void markVisited() {
+		this.visitStatus = VisitStatus.VISITED;
+	}
 }
