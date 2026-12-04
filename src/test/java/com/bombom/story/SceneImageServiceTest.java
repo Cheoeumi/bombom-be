@@ -87,7 +87,7 @@ class SceneImageServiceTest {
 	}
 
 	@Test
-	void 첫_쪽은_업로드_사진만_나머지는_1쪽_그림과_업로드_사진을_참고한다() throws Exception {
+	void 첫_쪽은_업로드_사진만_나머지는_동행자가_나오는_쪽에만_1쪽_그림을_참고한다() throws Exception {
 		Fixture fixture = newStory(true);
 		when(imageAiClient.generate(anyString(), anyList())).thenReturn(SceneTestImages.png(64, 64));
 
@@ -103,13 +103,23 @@ class SceneImageServiceTest {
 		assertThat(refs.getAllValues().get(0).get(0)).isEqualTo(fixture.uploadData());
 		assertThat(prompts.getAllValues().get(0))
 			.contains("first scene").contains("reference place photos").doesNotContain("first reference image");
-		// 나머지: 1쪽 JPEG + 업로드 사진, 일관성 문장
+		// 2·3쪽은 병렬이라 순서가 정해져 있지 않으므로 프롬프트로 구분한다
 		for (int i = 1; i < 3; i++) {
+			String prompt = prompts.getAllValues().get(i);
 			List<byte[]> ref = refs.getAllValues().get(i);
-			assertThat(ref).hasSize(2);
-			assertThat(SceneTestImages.isJpeg(ref.get(0))).isTrue();
-			assertThat(ref.get(1)).isEqualTo(fixture.uploadData());
-			assertThat(prompts.getAllValues().get(i)).contains("first reference image");
+			if (prompt.contains("second scene")) {
+				// 동행자(엄마)가 나오는 쪽: 1쪽 JPEG + 업로드 사진, 일관성 문장, 엄마는 한 명만
+				assertThat(ref).hasSize(2);
+				assertThat(SceneTestImages.isJpeg(ref.get(0))).isTrue();
+				assertThat(ref.get(1)).isEqualTo(fixture.uploadData());
+				assertThat(prompt).contains("first reference image").contains("Draw exactly one mother");
+			} else {
+				// 아이 혼자인 쪽: 1쪽 그림을 넣지 않는다 (엄마 얼굴이 다른 어른에게 옮겨 가지 않게)
+				assertThat(prompt).contains("third scene");
+				assertThat(ref).hasSize(1);
+				assertThat(ref.get(0)).isEqualTo(fixture.uploadData());
+				assertThat(prompt).doesNotContain("first reference image").doesNotContain("mother");
+			}
 		}
 		// 개인정보(아이 이름)는 그림 프롬프트에 들어가지 않는다
 		assertThat(prompts.getAllValues()).noneMatch(prompt -> prompt.contains("서준"));
@@ -170,7 +180,8 @@ class SceneImageServiceTest {
 			: List.of();
 		Story story = storyRepository.save(new Story(child.getId(), "서준이의 치과 가는 날", PlaceType.DENTIST, "하늘치과",
 			Companion.MOM, "충치 치료", null, uploads, TextStatus.DONE));
-		String[] scenes = {"first scene", "second scene", "third scene"};
+		String[] scenes = {"first scene, the child and the mother", "second scene, the child and the mother",
+			"third scene, the child alone"};
 		for (int i = 0; i < scenes.length; i++) {
 			storyPageRepository.save(new StoryPage(story.getId(), i + 1, (i + 1) + "쪽 문장", SentenceType.DESCRIPTIVE,
 				"한마디", i == 2 ? SceneType.FINISH : SceneType.ARRIVE, scenes[i]));
