@@ -52,9 +52,9 @@ class AuthApiTest {
 		MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
 		assertThat(session).isNotNull();
 
-		// 아직 없는 API: 인증은 통과하고 500이 아닌 404
+		// 인증을 통과해 홈이 200 (관리자 계정은 아이가 없을 수 있어 child 값은 보지 않는다, #14)
 		mockMvc.perform(get("/api/home").session(session))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isOk());
 	}
 
 	@Test
@@ -105,9 +105,9 @@ class AuthApiTest {
 		mockMvc.perform(get("/api/auth/logout").session(session))
 			.andExpect(status().isNotFound());
 
-		// 세션이 그대로라 인증을 통과한다 (없는 API라 404)
+		// 세션이 그대로라 인증을 통과한다 (홈 200, #14)
 		mockMvc.perform(get("/api/home").session(session))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isOk());
 	}
 
 	@Test
